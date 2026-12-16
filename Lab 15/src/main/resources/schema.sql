@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS notes (
+    id UUID PRIMARY KEY,
+    owner VARCHAR(64) NOT NULL,
+    title VARCHAR(100) NOT NULL,
+    body VARCHAR(8000) NOT NULL
+);

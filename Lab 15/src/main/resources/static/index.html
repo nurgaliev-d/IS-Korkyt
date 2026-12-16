@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secure Notes</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/notes.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <span class="brand">Secure Notes</span>
+      <form id="logout-form" method="post" action="/logout">
+        <input id="logout-token" type="hidden">
+        <button id="sign-out" class="secondary" type="submit" disabled>Sign out</button>
+      </form>
+    </div>
+  </header>
+  <main class="wrap workspace">
+    <section aria-labelledby="notes-heading">
+      <h1 id="notes-heading">Your notes</h1>
+      <form id="search-form" class="search">
+        <label for="search" class="visually-hidden">Search notes</label>
+        <input id="search" type="search" placeholder="Search notes" maxlength="100">
+        <button class="secondary" type="submit">Search</button>
+      </form>
+      <p id="list-status" class="status" role="status">Loading notes…</p>
+      <div id="notes-list" class="notes-list"></div>
+    </section>
+    <section class="panel editor" aria-labelledby="editor-heading">
+      <h2 id="editor-heading">New note</h2>
+      <form id="note-form">
+        <label for="title">Title</label>
+        <input id="title" name="title" maxlength="100" required>
+        <label for="body">Note text</label>
+        <textarea id="body" name="body" rows="8" maxlength="8000" required></textarea>
+        <button id="save-note" type="submit" disabled>Save note</button>
+      </form>
+      <p id="save-status" class="status" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

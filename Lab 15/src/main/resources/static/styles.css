@@ -1,0 +1,46 @@
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #232946;
+  background: #f4f5fb;
+  --line: #d4d9ea;
+  --ink-muted: #49516a;
+  --primary: #3338a0;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+.wrap { width: min(1060px, calc(100% - 40px)); margin-inline: auto; }
+.site-header { border-bottom: 1px solid var(--line); background: #fff; }
+.site-header .wrap { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { font-weight: 760; font-size: 1.15rem; }
+.workspace { display: grid; grid-template-columns: 1.5fr 1fr; gap: 32px; align-items: start; padding-block: 42px; }
+.workspace section { min-width: 0; }
+.login { width: min(420px, calc(100% - 32px)); margin: 56px auto; }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 22px; }
+h1 { margin: 0 0 21px; font-size: 2.25rem; letter-spacing: -.045em; }
+h2 { margin: 0 0 14px; font-size: 1.25rem; }
+label { display: block; margin: 0 0 6px; font-size: .92rem; font-weight: 650; }
+input, textarea, button { font: inherit; }
+input, textarea { width: 100%; min-width: 0; margin: 0 0 16px; padding: 10px; color: inherit; border: 1px solid #aab2ce; border-radius: 7px; background: #fff; }
+textarea { resize: vertical; }
+button { color: #fff; background: var(--primary); border: 1px solid transparent; border-radius: 7px; padding: 9px 14px; font-weight: 650; cursor: pointer; }
+.secondary { color: var(--primary); background: #fff; border-color: #aab2ce; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #525fca; outline-offset: 3px; }
+.search { display: flex; gap: 8px; align-items: stretch; margin-bottom: 12px; }
+.search input { margin: 0; }
+.notes-list { display: grid; gap: 12px; }
+.note h2 { margin-bottom: 8px; }
+.note h2, .note p { overflow-wrap: anywhere; }
+.note p { white-space: pre-wrap; color: var(--ink-muted); margin: 0 0 14px; line-height: 1.5; }
+.delete { color: #921d43; border-color: #dec7d1; }
+.status { color: var(--ink-muted); margin: 12px 0; }
+.status:empty { margin: 0; }
+.error { color: #921d43; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 720px) {
+  .workspace { grid-template-columns: 1fr; gap: 22px; padding-block: 24px; }
+  .editor { grid-row: 1; }
+}
