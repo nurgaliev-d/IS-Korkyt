@@ -1,0 +1,297 @@
+{
+  "info": {
+    "name": "Week 9 · Lab Equipment Booking",
+    "description": "Run all requests in order against the local app. The collection creates and cancels its own booking.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    },
+    {
+      "key": "testDate",
+      "value": ""
+    },
+    {
+      "key": "bookingId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "List equipment",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const days = Math.floor(Math.random() * 10000);",
+              "const testDate = new Date(Date.UTC(2060, 0, 1 + days)).toISOString().slice(0, 10);",
+              "pm.collectionVariables.set('testDate', testDate);",
+              "pm.collectionVariables.unset('bookingId');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 and three items including the oscilloscope', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const items = pm.response.json();",
+              "  pm.expect(items).to.have.length(3);",
+              "  pm.expect(items.some(item => item.id === 'oscilloscope')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/equipment",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "equipment"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create a booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 and the booking ID is returned', () => {",
+              "  pm.response.to.have.status(201);",
+              "  const booking = pm.response.json();",
+              "  pm.expect(booking.id).to.be.a('string').and.not.empty;",
+              "  pm.expect(booking.studentName).to.eql('Postman Aida');",
+              "  pm.collectionVariables.set('bookingId', booking.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"equipmentId\": \"oscilloscope\",\n  \"studentName\": \"Postman Aida\",\n  \"start\": \"{{testDate}}T10:00\",\n  \"end\": \"{{testDate}}T11:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bookings"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Find the new booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 and the created booking is listed', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().some(booking => booking.id === pm.collectionVariables.get('bookingId'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bookings"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Reject an overlapping booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409 with a clear conflict message', () => {",
+              "  pm.response.to.have.status(409);",
+              "  pm.expect(pm.response.json().message).to.eql('This equipment is already booked during that time.');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"equipmentId\": \"oscilloscope\",\n  \"studentName\": \"Postman Arman\",\n  \"start\": \"{{testDate}}T10:30\",\n  \"end\": \"{{testDate}}T11:30\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bookings"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Reject an inverted interval",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 for an end time before the start time', () => {",
+              "  pm.response.to.have.status(400);",
+              "  pm.expect(pm.response.json().message).to.eql('Start time must be before end time.');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"equipmentId\": \"oscilloscope\",\n  \"studentName\": \"Postman Arman\",\n  \"start\": \"{{testDate}}T12:00\",\n  \"end\": \"{{testDate}}T11:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bookings"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Cancel the booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204 after cancellation', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bookings",
+            "{{bookingId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Confirm the booking was removed",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 and the cancelled booking is absent', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().some(booking => booking.id === pm.collectionVariables.get('bookingId'))).to.be.false;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bookings"
+          ]
+        }
+      }
+    }
+  ]
+}

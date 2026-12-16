@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Secure Notes</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/login.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><div class="wrap brand">Secure Notes</div></header>
+  <main class="login panel">
+    <h1>Sign in</h1>
+    <form id="login-form" method="post" action="/login">
+      <input id="login-token" type="hidden">
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button id="sign-in" type="submit" disabled>Sign in</button>
+    </form>
+    <p id="login-status" class="status" role="status"></p>
+  </main>
+</body>
+</html>
